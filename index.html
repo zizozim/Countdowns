@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>العد التنازلي للمناسبات</title>
+<meta name="theme-color" content="#1f3a5f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="صفحة عد تنازلي للمناسبات القادمة مع قائمة مهام لكل مناسبة. تعرض الأيام والساعات المتبقية، وتلوّن كل مناسبة حسب قربها، وتنبّه على المهام المتأخرة. تشبه تطبيقات Countdown وقوائم التحقق.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1218);--ink:light-dark(#16181d,#eef0f4);--mute:light-dark(#5d6370,#a3a9b6);--line:light-dark(#e3e5ea,#262b35);--card:light-dark(#f6f7f9,#171b23);--hero:light-dark(#1f3a5f,#14263f);--ok:#2f8f5b;--warm:#c98a00;--near:#e0622a;--hot:#d42a3c;--past:#8b909a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Readex Pro",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:auto;padding:0 16px 48px}
+h2{font-size:22px;margin:32px 0 12px}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #4d8dff;outline-offset:2px}
+input{font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--hero);color:#fff;padding:28px 16px 32px}
+.hero .in{max-width:1100px;margin:auto}
+.hero small{opacity:.75;font-size:15px}
+.hero h1{font-size:clamp(30px,6vw,48px);line-height:1.1;margin:6px 0 4px}
+.hero .dt{opacity:.85}
+.clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px;max-width:620px}
+.clock div{background:rgba(255,255,255,.1);border-radius:16px;padding:12px 6px;text-align:center}
+.clock b{display:block;font-size:clamp(32px,8vw,60px);line-height:1;font-weight:700}
+.clock span{font-size:14px;opacity:.8}
+.tag{display:inline-block;padding:2px 12px;border-radius:99px;font-size:14px;font-weight:500;color:#fff}
+</style>
+<header class="hero"><div class="in" id="hero"><small>أقرب مناسبة</small><h1>…</h1></div></header>
+
+<main>
+<style>
+.alerts{margin-top:20px;display:grid;gap:8px}
+.al{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--card);border-inline-start:0}
+.al i{width:12px;height:12px;border-radius:50%;flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--mute);margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%}
+</style>
+<section class="alerts" id="alerts" aria-live="polite"></section>
+<div class="legend" id="legend"></div>
+
+<style>
+.tl{display:grid;gap:8px}
+.tr{display:grid;grid-template-columns:9em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:15px}
+.tr .bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.tr .bar i{display:block;height:100%;border-radius:7px}
+.tr b{text-align:start;font-weight:500}
+.tr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<h2>الخط الزمني</h2>
+<div class="tl" id="tl"></div>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:32px 0 12px}
+.top h2{margin:0}
+.seg{display:flex;gap:6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.ev{background:var(--card);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;border:2px solid transparent}
+.ev.today{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{border-color:var(--hot)}}
+.eh{display:flex;gap:12px;align-items:flex-start}
+.days{flex:none;width:76px;height:76px;border-radius:18px;color:#fff;display:grid;place-content:center;text-align:center;line-height:1}
+.days b{font-size:30px}.days small{font-size:13px;margin-top:4px;display:block}
+.eh h3{margin:0;font-size:19px;line-height:1.3}
+.meta{font-size:14px;color:var(--mute)}
+.cd{font-variant-numeric:tabular-nums;font-size:14px;color:var(--mute)}
+.risk{color:var(--hot);font-weight:500;font-size:14px}
+.prog{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.prog .bar{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--ok)}
+ul.tasks{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+ul.tasks li{display:flex;align-items:center;gap:8px;min-height:44px}
+ul.tasks label{flex:1;display:flex;gap:10px;align-items:center;cursor:pointer}
+ul.tasks input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--ok)}
+ul.tasks li.done span{text-decoration:line-through;color:var(--mute)}
+.x{min-height:36px;min-width:36px;padding:0;border:0;background:none;color:var(--mute);font-size:20px}
+.add{display:flex;gap:8px}
+.add button{flex:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
+.acts button{min-height:40px;font-size:14px;background:none}
+.note{font-size:14px;background:var(--bg);border-radius:10px;padding:8px 10px}
+.empty{color:var(--mute);font-size:14px}
+</style>
+<div class="top"><h2>المناسبات والمهام</h2>
+<div class="seg" role="group" aria-label="عرض"><button id="fUp" aria-pressed="true">القادمة</button><button id="fAll" aria-pressed="false">الكل</button><button id="fPast" aria-pressed="false">المنتهية</button></div></div>
+<div class="grid" id="grid"></div>
+
+<style>
+form.f{background:var(--card);border-radius:18px;padding:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
+form.f label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+form.f .w{grid-column:1/-1}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.pri{background:var(--hero);color:#fff;border-color:var(--hero)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.imp{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.toast{position:fixed;inset-inline:16px;bottom:16px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:9}
+.toast button{background:none;color:inherit;border-color:currentColor;min-height:38px}
+.foot{font-size:13px;color:var(--mute);margin-top:16px}
+</style>
+<h2 id="fh">أضف مناسبة</h2>
+<form class="f" id="form">
+<label>اسم المناسبة<input id="iName" required placeholder="مثلاً: عشاء العائلة"></label>
+<label>التاريخ<input id="iDate" type="date" required></label>
+<label>الوقت (اختياري)<input id="iTime" type="time"></label>
+<label>تنتهي في (اختياري)<input id="iEnd" type="date"></label>
+<label class="w">ملاحظة (اختياري)<input id="iNote" placeholder="مكان، شخص، تفاصيل…"></label>
+<div class="btns w"><button class="pri" type="submit" id="iSave">إضافة</button><button type="button" id="iCancel" hidden>إلغاء التعديل</button></div>
+</form>
+<div class="tools"><button id="copy">نسخ ملخص للمشاركة</button><button id="notif">تفعيل الإشعارات</button><button id="exp">تصدير نسخة احتياطية</button><label class="imp"><input type="file" id="imp" accept=".json" hidden><span>استيراد نسخة</span></label></div>
+<p class="foot" id="saveInfo">كل شي محفوظ على هذا الجهاز ويشتغل بدون نت.</p>
+</main>
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo">تراجع</button></div>
+
+<script type="application/json" id="st">{"ts":0,"events":[]}</script>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=n=>Number(n).toLocaleString('ar-SA');
+const KEY='countdowns-v1';
+let S=JSON.parse($('st').textContent);
+try{const L=JSON.parse(localStorage.getItem(KEY)||'null');if(L&&L.ts>S.ts)S=L}catch(e){}
+let filter='up',editId=null,undo=null;
+
+const LV=[
+ {k:'past',t:'انتهت',c:'var(--past)'},
+ {k:'today',t:'اليوم',c:'var(--hot)'},
+ {k:'hot',t:'حرِج: ٣ أيام أو أقل',c:'var(--hot)'},
+ {k:'near',t:'قريب: ٤–٧ أيام',c:'var(--near)'},
+ {k:'warm',t:'استعد: ٨–٢١ يوم',c:'var(--warm)'},
+ {k:'ok',t:'مطمئن: أكثر من ٢١ يوم',c:'var(--ok)'}];
+const lvl=k=>LV.find(l=>l.k===k);
+$('legend').innerHTML=LV.slice(1).map(l=>`<span><i style="background:${l.c}"></i>${l.t}</span>`).join('');
+
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const day0=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const fG=new Intl.DateTimeFormat('ar-SA-u-ca-gregory',{weekday:'long',day:'numeric',month:'long'});
+const fH=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'});
+function info(e,now){
+ const s=pd(e.date),en=e.end?pd(e.end):s,t0=day0(now);
+ const days=Math.round((s-t0)/864e5),endDays=Math.round((en-t0)/864e5);
+ let k=endDays<0?'past':days<=0?'today':days<=3?'hot':days<=7?'near':days<=21?'warm':'ok';
+ const tgt=new Date(s);if(e.time){const[h,m]=e.time.split(':');tgt.setHours(+h,+m)}
+ const done=e.tasks.filter(x=>x.done).length,tot=e.tasks.length,pct=tot?Math.round(done/tot*100):0;
+ const risk=(k==='hot'||k==='near'||k==='today')&&tot>0&&pct<50;
+ return{days,k,tgt,done,tot,pct,risk,left:tot-done}
+}
+const dayWord=d=>d===1?'يوم واحد':d===2?'يومين':d<=10?N(d)+' أيام':N(d)+' يوم';
+
+function hero(){
+ const now=new Date();
+ const up=S.events.map(e=>({e,i:info(e,now)})).filter(x=>x.i.k!=='past').sort((a,b)=>a.i.tgt-b.i.tgt);
+ const h=$('hero');
+ if(!up.length){h.innerHTML='<small>لا توجد مناسبات قادمة</small><h1>أضيفي مناسبة جديدة</h1>';return}
+ const n=up.find(x=>x.i.tgt>now)||up[0],{e,i}=n,ms=Math.max(0,i.tgt-now);
+ const D=Math.floor(ms/864e5),H=Math.floor(ms/36e5)%24,M=Math.floor(ms/6e4)%60,Sx=Math.floor(ms/1e3)%60;
+ const L=lvl(i.k);
+ h.innerHTML=`<small>أقرب مناسبة</small><h1>${esc(e.name)}</h1>
+ <div class="dt">${fG.format(pd(e.date))} · ${fH.format(pd(e.date))}${e.time?' · '+esc(e.time):''} &nbsp;<span class="tag" style="background:${L.c}">${L.t.split(':')[0]}</span></div>
+ <div class="clock"><div><b>${N(D)}</b><span>يوم</span></div><div><b>${N(H)}</b><span>ساعة</span></div><div><b>${N(M)}</b><span>دقيقة</span></div><div><b>${N(Sx)}</b><span>ثانية</span></div></div>`;
+}
+
+function render(){
+ const now=new Date(),all=S.events.map(e=>({e,i:info(e,now)})).sort((a,b)=>a.i.tgt-b.i.tgt);
+ hero();
+ // alerts
+ const al=[];
+ for(const{e,i}of all){
+  if(i.k==='today')al.push([`${e.name} اليوم!`+(i.left?` باقي ${N(i.left)} مهام`:''),'var(--hot)']);
+  else if(i.k==='hot'||i.k==='near'){
+   let m=`${e.name} بعد ${dayWord(i.days)}`;
+   if(i.tot)m+=i.left?` — باقي ${N(i.left)} من ${N(i.tot)} مهام`:' — كل المهام منجزة';
+   else m+=' — لم تُضف مهام بعد';
+   al.push([m,i.risk?'var(--hot)':lvl(i.k).c]);
+  }
+ }
+ $('alerts').innerHTML=al.length?al.map(([m,c])=>`<div class="al"><i style="background:${c}"></i><span>${esc(m)}</span></div>`).join(''):'';
+ // timeline
+ const fut=all.filter(x=>x.i.k!=='past'),mx=Math.max(1,...fut.map(x=>x.i.days));
+ $('tl').innerHTML=fut.length?fut.map(({e,i})=>`<div class="tr"><span title="${esc(e.name)}">${esc(e.name)}</span><div class="bar"><i style="width:${Math.max(3,i.days/mx*100)}%;background:${lvl(i.k).c}"></i></div><b>${i.days<=0?'اليوم':N(i.days)+' يوم'}</b></div>`).join(''):'<p class="empty">لا توجد مناسبات قادمة.</p>';
+ // cards
+ const list=all.filter(x=>filter==='all'||(filter==='up'?x.i.k!=='past':x.i.k==='past'));
+ $('grid').innerHTML=list.length?list.map(({e,i})=>{const L=lvl(i.k);return`
+ <article class="ev${i.k==='today'?' today':''}" data-id="${esc(e.id)}">
+  <div class="eh"><div class="days" style="background:${L.c}">${i.k==='past'?'<b style="font-size:18px">انتهت</b>':i.days<=0?'<b style="font-size:20px">اليوم</b>':`<b>${N(i.days)}</b><small>${i.days===1?'يوم':i.days<=10?'أيام':'يوم'}</small>`}</div>
+  <div><h3>${esc(e.name)}</h3><div class="meta">${fG.format(pd(e.date))}${e.end?' – '+fG.format(pd(e.end)):''}${e.time?' · '+esc(e.time):''}</div><div class="meta">${fH.format(pd(e.date))}</div>
+  <div class="cd" data-cd="${esc(e.id)}"></div></div></div>
+  ${i.risk?`<div class="risk">تنبيه: الموعد قريب وأقل من نصف المهام منجزة</div>`:''}
+  ${e.note?`<div class="note">${esc(e.note)}</div>`:''}
+  <div class="prog"><div class="bar"><i style="width:${i.pct}%"></i></div><span>${i.tot?N(i.done)+'/'+N(i.tot):'لا مهام'}</span></div>
+  <ul class="tasks">${e.tasks.map(t=>`<li class="${t.done?'done':''}"><label><input type="checkbox" data-t="${esc(t.id)}" ${t.done?'checked':''}><span>${esc(t.t)}</span></label><button class="x" data-del="${esc(t.id)}" aria-label="حذف المهمة">×</button></li>`).join('')}</ul>
+  <form class="add" data-add><input placeholder="أضيفي مهمة…" aria-label="مهمة جديدة"><button type="submit">إضافة</button></form>
+  <div class="acts"><button data-edit>تعديل</button><button data-clear ${i.done?'':'hidden'}>حذف المنجز</button><button data-rm>حذف المناسبة</button></div>
+ </article>`}).join(''):'<p class="empty">لا شيء هنا.</p>';
+ tick();
+}
+
+function tick(){
+ const now=new Date();
+ hero();
+ for(const el of document.querySelectorAll('[data-cd]')){
+  const e=S.events.find(x=>x.id===el.dataset.cd);if(!e)continue;
+  const i=info(e,now),ms=i.tgt-now;
+  if(ms<=0){el.textContent='';continue}
+  const D=Math.floor(ms/864e5),H=Math.floor(ms/36e5)%24,M=Math.floor(ms/6e4)%60;
+  el.textContent=`${N(D)} يوم · ${N(H)} ساعة · ${N(M)} دقيقة`;
+ }
+}
+
+function save(msg){
+ S.ts=Date.now();
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ render();
+ if(msg)toast(msg);
+}
+function snap(){undo=JSON.stringify(S)}
+let tT;function toast(m){$('tMsg').textContent=m;$('toast').style.display='flex';clearTimeout(tT);tT=setTimeout(()=>$('toast').style.display='none',5000)}
+$('tUndo').onclick=()=>{if(undo){S=JSON.parse(undo);undo=null;save()}$('toast').style.display='none'};
+
+const uid=()=>Math.random().toString(36).slice(2,9);
+const ev=el=>S.events.find(x=>x.id===el.closest('[data-id]').dataset.id);
+
+$('grid').addEventListener('change',x=>{const c=x.target;if(!c.dataset.t)return;const t=ev(c).tasks.find(t=>t.id===c.dataset.t);t.done=c.checked;save()});
+$('grid').addEventListener('submit',x=>{x.preventDefault();const f=x.target,inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;ev(f).tasks.push({id:uid(),t:v,done:false});const id=ev(f).id;save();const n=document.querySelector(`[data-id="${id}"] [data-add] input`);if(n)n.focus()});
+$('grid').addEventListener('click',x=>{
+ const b=x.target.closest('button');if(!b)return;const e=b.closest('[data-id]')&&ev(b);if(!e)return;
+ if(b.dataset.del){snap();e.tasks=e.tasks.filter(t=>t.id!==b.dataset.del);save('حُذفت المهمة')}
+ else if(b.hasAttribute('data-clear')){snap();e.tasks=e.tasks.filter(t=>!t.done);save('حُذفت المهام المنجزة')}
+ else if(b.hasAttribute('data-rm')){snap();S.events=S.events.filter(z=>z!==e);save('حُذفت المناسبة')}
+ else if(b.hasAttribute('data-edit')){editId=e.id;$('iName').value=e.name;$('iDate').value=e.date;$('iTime').value=e.time||'';$('iEnd').value=e.end||'';$('iNote').value=e.note||'';$('fh').textContent='تعديل المناسبة';$('iSave').textContent='حفظ';$('iCancel').hidden=false;$('fh').scrollIntoView({behavior:'smooth'});$('iName').focus({preventScroll:true})}
+});
+function resetForm(){editId=null;$('form').reset();$('fh').textContent='أضف مناسبة';$('iSave').textContent='إضافة';$('iCancel').hidden=true}
+$('iCancel').onclick=resetForm;
+$('form').addEventListener('submit',x=>{
+ x.preventDefault();const d={name:$('iName').value.trim(),date:$('iDate').value,time:$('iTime').value,end:$('iEnd').value,note:$('iNote').value.trim()};
+ if(!d.name||!d.date)return;if(d.end&&d.end<d.date)d.end='';
+ if(editId){Object.assign(S.events.find(e=>e.id===editId),d)}else S.events.push({id:uid(),...d,tasks:[]});
+ resetForm();save();
+});
+const fb={fUp:'up',fAll:'all',fPast:'past'};
+for(const id in fb)$(id).onclick=()=>{filter=fb[id];for(const j in fb)$(j).setAttribute('aria-pressed',j===id);render()};
+
+$('copy').onclick=async()=>{
+ const now=new Date();
+ const txt=S.events.map(e=>({e,i:info(e,now)})).filter(x=>x.i.k!=='past').sort((a,b)=>a.i.tgt-b.i.tgt)
+  .map(({e,i})=>`• ${e.name}: ${i.days<=0?'اليوم':'بعد '+dayWord(i.days)} (${fG.format(pd(e.date))})`).join('\n');
+ try{await navigator.clipboard.writeText('العد التنازلي:\n'+txt);toast('تم النسخ')}catch(e){toast('تعذّر النسخ')}
+};
+
+render();
+setInterval(tick,1000);
+let lastDay=new Date().getDate();setInterval(()=>{if(new Date().getDate()!==lastDay){lastDay=new Date().getDate();render()}},60000);
+
+// notifications
+const NK='countdowns-notified';
+function notify(force){
+ if(!('Notification'in window)||Notification.permission!=='granted')return;
+ let sent={};try{sent=JSON.parse(localStorage.getItem(NK)||'{}')}catch(e){}
+ const now=new Date(),today=now.toDateString();
+ for(const e of S.events){
+  const i=info(e,now);if(!['today','hot','near'].includes(i.k))continue;
+  const key=e.id+'|'+today;if(sent[key]&&!force)continue;
+  const body=i.k==='today'?'اليوم!'+(i.left?` باقي ${N(i.left)} مهام`:''):`بعد ${dayWord(i.days)}`+(i.tot?` — باقي ${N(i.left)} من ${N(i.tot)} مهام`:'');
+  const opt={body,icon:'icon-192.png',tag:e.id,lang:'ar',dir:'rtl'};
+  if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(e.name,opt));else try{new Notification(e.name,opt)}catch(x){}
+  sent[key]=1;
+ }
+ try{localStorage.setItem(NK,JSON.stringify(sent))}catch(e){}
+}
+function notifBtn(){const b=$('notif');if(!('Notification'in window)){b.hidden=true;return}b.textContent=Notification.permission==='granted'?'الإشعارات مفعّلة ✓':'تفعيل الإشعارات'}
+$('notif').onclick=async()=>{if(!('Notification'in window))return;const p=await Notification.requestPermission();notifBtn();if(p==='granted'){notify(true);toast('تم تفعيل الإشعارات')}else toast('الإشعارات مرفوضة من المتصفح')};
+notifBtn();notify();setInterval(notify,30*60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();notify()}});
+// backup
+$('exp').onclick=()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='countdowns-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('imp').onchange=async x=>{const f=x.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.events))throw 0;snap();S=d;save('تم الاستيراد')}catch(e){toast('الملف غير صالح')}x.target.value=''};
+// offline
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
